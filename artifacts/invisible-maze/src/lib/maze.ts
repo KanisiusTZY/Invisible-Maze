@@ -65,10 +65,8 @@ export function generateMaze(size: number = 5, round: number = 1): Maze {
         left: "right",
         right: "left",
       };
-      const { dr, dc } = { top: [-1, 0], bottom: [1, 0], left: [0, -1], right: [0, 1] }[dir] as {
-        dr?: number;
-        dc?: number;
-      } & { dr: number; dc: number };
+      const dirVecs: Record<string, [number, number]> = { top: [-1, 0], bottom: [1, 0], left: [0, -1], right: [0, 1] };
+      const [dr, dc] = dirVecs[dir];
       const nr = r + dr;
       const nc = c + dc;
       if (nr >= 0 && nr < size && nc >= 0 && nc < size) {

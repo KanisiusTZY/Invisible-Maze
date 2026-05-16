@@ -36,6 +36,8 @@ export default function Game() {
   const [flashing, setFlashing] = useState(false);
   const [pressedDir, setPressedDir] = useState<string | null>(null);
   const [shareStatus, setShareStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [shareCaption, setShareCaption] = useState("");
 
   const moveBlocked = useRef(false);
 
@@ -166,10 +168,21 @@ export default function Game() {
     return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
   }
 
+  function openShareModal() {
+    setShareCaption("");
+    setShareStatus("idle");
+    setShowShareModal(true);
+  }
+
   async function handleShare() {
     setShareStatus("sending");
-    const ok = await shareScoreboard(buildShareText());
+    const scoreText = buildShareText();
+    const fullText = shareCaption.trim()
+      ? `${shareCaption.trim()}\n\n${scoreText}`
+      : scoreText;
+    const ok = await shareScoreboard(fullText);
     setShareStatus(ok ? "ok" : "err");
+    if (ok) setTimeout(() => setShowShareModal(false), 1500);
     setTimeout(() => setShareStatus("idle"), 3000);
   }
 
@@ -439,7 +452,46 @@ export default function Game() {
       return (ar?.timeMs ?? 9999999) - (br?.timeMs ?? 9999999);
     });
 
+    const ShareModal = () => (
+      <div
+        style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem" }}
+        onClick={(e) => { if (e.target === e.currentTarget) setShowShareModal(false); }}
+      >
+        <div className="neon-border-cyan rounded-lg bg-[#08080f] p-5 w-full max-w-sm flex flex-col gap-4">
+          <div className="text-[#00eaff] text-xs tracking-widest opacity-70">POST KE CHANNEL</div>
+
+          <div>
+            <div className="text-[10px] text-[#aaa] opacity-60 mb-1.5 tracking-wide">CAPTION (opsional)</div>
+            <textarea
+              className="w-full bg-[#0d0d1f] border border-[rgba(0,234,255,0.3)] text-[#e0eaff] px-3 py-2 text-sm rounded resize-none focus:outline-none focus:border-[#00eaff]"
+              style={{ fontFamily: "monospace", minHeight: "72px" }}
+              placeholder="Tulis caption custom di sini..."
+              value={shareCaption}
+              onChange={e => setShareCaption(e.target.value)}
+              maxLength={200}
+              autoFocus
+            />
+          </div>
+
+          <div className="bg-[#0a0a18] border border-[rgba(0,234,255,0.1)] rounded p-3 text-[11px] text-[#888] leading-relaxed" style={{ fontFamily: "monospace", whiteSpace: "pre-wrap" }}>
+            {shareCaption.trim() ? `${shareCaption.trim()}\n\n` : ""}{buildShareText()}
+          </div>
+
+          <div className="flex gap-2">
+            <button className="btn-neon flex-1 py-2.5 text-sm" onClick={() => setShowShareModal(false)}>BATAL</button>
+            <button
+              className={`btn-neon green flex-1 py-2.5 text-sm font-bold ${shareStatus === "sending" ? "disabled" : ""}`}
+              onClick={handleShare}
+            >
+              {shareStatus === "sending" ? "KIRIM..." : shareStatus === "ok" ? "✓ TERKIRIM!" : shareStatus === "err" ? "✗ GAGAL" : "KIRIM"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+
     return (
+      <>
       <div className="scanlines min-h-screen flex flex-col items-center justify-center bg-[#05050f] px-4 gap-5">
         <div className="text-center">
           <div className="text-xs tracking-widest opacity-50 text-[#00eaff] mb-1">ROUND {round} COMPLETE</div>
@@ -485,15 +537,12 @@ export default function Game() {
 
         <div className="flex gap-3 flex-wrap justify-center">
           <button className="btn-neon green px-6 py-2.5 text-sm font-bold" onClick={nextRound}>NEXT ROUND →</button>
-          <button
-            className={`btn-neon pink px-6 py-2.5 text-sm ${shareStatus === "sending" ? "disabled" : ""}`}
-            onClick={handleShare}
-          >
-            {shareStatus === "sending" ? "SENDING..." : shareStatus === "ok" ? "✓ TERKIRIM!" : shareStatus === "err" ? "✗ GAGAL" : "SHARE"}
-          </button>
+          <button className="btn-neon pink px-6 py-2.5 text-sm" onClick={openShareModal}>POST KE CHANNEL</button>
           <button className="btn-neon px-4 py-2.5 text-sm" onClick={() => setPhase("game_over")}>END</button>
         </div>
       </div>
+      {showShareModal && <ShareModal />}
+    </>
     );
   }
 
@@ -503,7 +552,43 @@ export default function Game() {
     const winner = sorted[0];
     const winnerHex = PLAYER_HEX[winner.colorIdx];
 
+    const ShareModal = () => (
+      <div
+        style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem" }}
+        onClick={(e) => { if (e.target === e.currentTarget) setShowShareModal(false); }}
+      >
+        <div className="neon-border-cyan rounded-lg bg-[#08080f] p-5 w-full max-w-sm flex flex-col gap-4">
+          <div className="text-[#00eaff] text-xs tracking-widest opacity-70">POST KE CHANNEL</div>
+          <div>
+            <div className="text-[10px] text-[#aaa] opacity-60 mb-1.5 tracking-wide">CAPTION (opsional)</div>
+            <textarea
+              className="w-full bg-[#0d0d1f] border border-[rgba(0,234,255,0.3)] text-[#e0eaff] px-3 py-2 text-sm rounded resize-none focus:outline-none focus:border-[#00eaff]"
+              style={{ fontFamily: "monospace", minHeight: "72px" }}
+              placeholder="Tulis caption custom di sini..."
+              value={shareCaption}
+              onChange={e => setShareCaption(e.target.value)}
+              maxLength={200}
+              autoFocus
+            />
+          </div>
+          <div className="bg-[#0a0a18] border border-[rgba(0,234,255,0.1)] rounded p-3 text-[11px] text-[#888] leading-relaxed" style={{ fontFamily: "monospace", whiteSpace: "pre-wrap" }}>
+            {shareCaption.trim() ? `${shareCaption.trim()}\n\n` : ""}{buildShareText()}
+          </div>
+          <div className="flex gap-2">
+            <button className="btn-neon flex-1 py-2.5 text-sm" onClick={() => setShowShareModal(false)}>BATAL</button>
+            <button
+              className={`btn-neon green flex-1 py-2.5 text-sm font-bold ${shareStatus === "sending" ? "disabled" : ""}`}
+              onClick={handleShare}
+            >
+              {shareStatus === "sending" ? "KIRIM..." : shareStatus === "ok" ? "✓ TERKIRIM!" : shareStatus === "err" ? "✗ GAGAL" : "KIRIM"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+
     return (
+      <>
       <div className="scanlines min-h-screen flex flex-col items-center justify-center bg-[#05050f] px-4 gap-6">
         <div className="text-center">
           <div className="text-xs tracking-widest opacity-40 text-[#00eaff] mb-2">GAME OVER</div>
@@ -534,14 +619,11 @@ export default function Game() {
 
         <div className="flex gap-3 flex-wrap justify-center">
           <button className="btn-neon green px-6 py-2.5 text-sm font-bold" onClick={() => setPhase("menu")}>PLAY AGAIN</button>
-          <button
-            className={`btn-neon pink px-6 py-2.5 text-sm ${shareStatus === "sending" ? "disabled" : ""}`}
-            onClick={handleShare}
-          >
-            {shareStatus === "sending" ? "SENDING..." : shareStatus === "ok" ? "✓ TERKIRIM!" : shareStatus === "err" ? "✗ GAGAL" : "SHARE"}
-          </button>
+          <button className="btn-neon pink px-6 py-2.5 text-sm" onClick={openShareModal}>POST KE CHANNEL</button>
         </div>
       </div>
+      {showShareModal && <ShareModal />}
+      </>
     );
   }
 
