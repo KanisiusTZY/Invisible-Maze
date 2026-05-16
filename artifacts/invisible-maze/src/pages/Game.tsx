@@ -288,73 +288,87 @@ export default function Game() {
               WALLS VISIBLE — START WHEN READY
             </div>
           )}
-          <div
-            className="maze-grid"
-            style={{
-              gridTemplateColumns: `repeat(${GRID}, 1fr)`,
-              gridTemplateRows: `repeat(${GRID}, 1fr)`,
-              width: "min(92vw, 340px)",
-              height: "min(92vw, 340px)",
-            }}
-          >
-            {maze.map((row, r) =>
-              row.map((cell, c) => {
-                const isPlayer = r === pr && c === pc;
-                const isFinish = !isPreview && r === GRID - 1 && c === GRID - 1;
-                const isSplat = splatCell !== null && splatCell[0] === r && splatCell[1] === c;
 
-                const classes = [
-                  "maze-cell",
-                  isPreview ? (cell.top    ? "wall-top"    : "") : "",
-                  isPreview ? (cell.right  ? "wall-right"  : "") : "",
-                  isPreview ? (cell.bottom ? "wall-bottom" : "") : "",
-                  isPreview ? (cell.left   ? "wall-left"   : "") : "",
-                  isPreview ? "preview" : "invisible",
-                  isSplat   ? "splat"   : "",
-                ].filter(Boolean).join(" ");
+          {/* Wrapper: relative container so overlays work */}
+          <div style={{ position: "relative", width: "min(92vw, 340px)", height: "min(92vw, 340px)" }}>
 
-                return (
-                  <div key={`${r}-${c}`} className={classes} style={{ minHeight: 0, minWidth: 0 }}>
-                    {/* Player dot */}
-                    {isPlayer && (
-                      <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 2 }}>
-                        <div
-                          className="rounded-full"
-                          style={{
-                            width: "55%",
-                            height: "55%",
-                            background: hex,
-                            boxShadow: `0 0 10px 3px ${hex}`,
-                            animation: isPreview ? "none" : "finish-pulse 0.6s ease-in-out infinite",
-                          }}
-                        />
-                      </div>
-                    )}
-                    {/* Finish star */}
-                    {isFinish && !isPlayer && (
-                      <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 1 }}>
-                        <div
-                          className="finish-pulse font-black"
-                          style={{ color: "#ffe600", textShadow: "0 0 10px #ffe600", fontSize: "1.1rem" }}
-                        >★</div>
-                      </div>
-                    )}
-                    {/* Finish under player */}
-                    {isFinish && isPlayer && (
-                      <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 0 }}>
-                        <div style={{ color: "#ffe60066", fontSize: "0.7rem" }}>★</div>
-                      </div>
-                    )}
-                    {/* Start marker in preview */}
-                    {isPreview && r === 0 && c === 0 && !isPlayer && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-[9px] text-[#00eaff] opacity-30 font-bold">S</div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })
+            {/* Maze cells grid */}
+            <div
+              className="maze-grid"
+              style={{
+                position: "absolute",
+                inset: 0,
+                display: "grid",
+                gridTemplateColumns: `repeat(${GRID}, 1fr)`,
+                gridTemplateRows: `repeat(${GRID}, 1fr)`,
+              }}
+            >
+              {maze.map((row, r) =>
+                row.map((cell, c) => {
+                  const isSplat = splatCell !== null && splatCell[0] === r && splatCell[1] === c;
+                  const classes = [
+                    "maze-cell",
+                    isPreview ? (cell.top    ? "wall-top"    : "") : "",
+                    isPreview ? (cell.right  ? "wall-right"  : "") : "",
+                    isPreview ? (cell.bottom ? "wall-bottom" : "") : "",
+                    isPreview ? (cell.left   ? "wall-left"   : "") : "",
+                    isPreview ? "preview" : "invisible",
+                    isSplat   ? "splat"   : "",
+                  ].filter(Boolean).join(" ");
+                  return <div key={`${r}-${c}`} className={classes} />;
+                })
+              )}
+            </div>
+
+            {/* Finish star overlay — visible only in playing phase */}
+            {!isPreview && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: `${((GRID - 1) / GRID) * 100}%`,
+                  top: `${((GRID - 1) / GRID) * 100}%`,
+                  width: `${100 / GRID}%`,
+                  height: `${100 / GRID}%`,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  zIndex: 5,
+                  pointerEvents: "none",
+                  fontSize: "1.4rem",
+                  color: "#ffe600",
+                  textShadow: "0 0 12px #ffe600, 0 0 24px #ffe600",
+                  animation: "finish-pulse 0.8s ease-in-out infinite",
+                }}
+              >★</div>
             )}
+
+            {/* Player overlay — always on top */}
+            <div
+              style={{
+                position: "absolute",
+                left: `${(pc / GRID) * 100}%`,
+                top: `${(pr / GRID) * 100}%`,
+                width: `${100 / GRID}%`,
+                height: `${100 / GRID}%`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 10,
+                pointerEvents: "none",
+                transition: "left 0.1s ease, top 0.1s ease",
+              }}
+            >
+              <div
+                style={{
+                  width: "60%",
+                  height: "60%",
+                  borderRadius: "50%",
+                  background: hex,
+                  boxShadow: `0 0 14px 4px ${hex}, 0 0 4px 1px ${hex}`,
+                }}
+              />
+            </div>
+
           </div>
 
           {isPreview && (
