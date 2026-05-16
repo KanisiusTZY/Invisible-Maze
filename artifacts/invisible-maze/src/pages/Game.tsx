@@ -192,7 +192,7 @@ export default function Game() {
       const medal = ["🥇","🥈","🥉","4️⃣"][i];
       lines.push(`${medal} ${p.name}: ${p.total} pts`);
     });
-    lines.push(`\nPlay at: ${window.location.href}`);
+    lines.push(`\ndev by Maji · @dFredrinn`);
     return lines.join("\n");
   }
 
@@ -205,6 +205,7 @@ export default function Game() {
           <h1 className="text-4xl font-black tracking-wider neon-text-cyan mb-1">INVISIBLE</h1>
           <h1 className="text-4xl font-black tracking-wider" style={{ color: "#bf5fff", textShadow: "0 0 10px #bf5fff" }}>MAZE</h1>
           <p className="text-xs mt-2 text-[#00eaff] opacity-50 tracking-widest">MEMORIZE. NAVIGATE. SURVIVE.</p>
+          <p className="text-[10px] mt-3 opacity-30 tracking-widest" style={{ color: "#bf5fff" }}>dev by Maji · @dFredrinn</p>
         </div>
 
         <div className="w-full max-w-sm neon-border-cyan rounded p-4 bg-[#080810]">
@@ -534,6 +535,7 @@ export default function Game() {
         </div>
 
         <div className="text-xs text-center opacity-30 text-[#aaa]">10 pts finish · −2 pts per wall hit</div>
+        <div className="text-[10px] opacity-20 tracking-widest" style={{ color: "#bf5fff" }}>dev by Maji · @dFredrinn</div>
 
         <div className="flex gap-3 flex-wrap justify-center">
           <button className="btn-neon green px-6 py-2.5 text-sm font-bold" onClick={nextRound}>NEXT ROUND →</button>
@@ -596,6 +598,7 @@ export default function Game() {
             🏆 {winner.name}
           </div>
           <div className="text-xs opacity-50" style={{ color: winnerHex }}>WINS THE MAZE!</div>
+          <div className="text-[10px] mt-2 opacity-20 tracking-widest" style={{ color: "#bf5fff" }}>dev by Maji · @dFredrinn</div>
         </div>
 
         <div className="w-full max-w-sm neon-border-cyan rounded p-4 bg-[#080810]">
