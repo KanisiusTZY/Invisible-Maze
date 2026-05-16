@@ -73,20 +73,16 @@ export function hapticSuccess() {
   }
 }
 
-export function shareScoreboard(text: string) {
+export async function shareScoreboard(text: string): Promise<boolean> {
   try {
-    const webapp = tg();
-    if (webapp) {
-      webapp.switchInlineQuery(text, ["users", "groups", "channels", "bots"]);
-    } else {
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me")}&text=${encodeURIComponent(text)}`;
-      window.open(shareUrl, "_blank");
-    }
+    const res = await fetch("/api/share", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    const data = await res.json() as { ok?: boolean };
+    return data.ok === true;
   } catch {
-    try {
-      navigator.share?.({ text }).catch(() => {});
-    } catch {
-      // ignore
-    }
+    return false;
   }
 }

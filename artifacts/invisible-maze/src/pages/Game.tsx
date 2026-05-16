@@ -35,6 +35,7 @@ export default function Game() {
   const [shaking, setShaking] = useState(false);
   const [flashing, setFlashing] = useState(false);
   const [pressedDir, setPressedDir] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
 
   const moveBlocked = useRef(false);
 
@@ -165,11 +166,20 @@ export default function Game() {
     return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
   }
 
+  async function handleShare() {
+    setShareStatus("sending");
+    const ok = await shareScoreboard(buildShareText());
+    setShareStatus(ok ? "ok" : "err");
+    setTimeout(() => setShareStatus("idle"), 3000);
+  }
+
   function buildShareText() {
-    const lines = [`🌐 Invisible Maze — Round ${round} Results`];
+    const lines = [`🎮 Invisible Maze — Round ${round} Results`];
     [...scores].sort((a, b) => b.total - a.total).forEach((p, i) => {
-      lines.push(`${i + 1}. ${p.name}: ${p.total} pts`);
+      const medal = ["🥇","🥈","🥉","4️⃣"][i];
+      lines.push(`${medal} ${p.name}: ${p.total} pts`);
     });
+    lines.push(`\nPlay at: ${window.location.href}`);
     return lines.join("\n");
   }
 
@@ -475,7 +485,12 @@ export default function Game() {
 
         <div className="flex gap-3 flex-wrap justify-center">
           <button className="btn-neon green px-6 py-2.5 text-sm font-bold" onClick={nextRound}>NEXT ROUND →</button>
-          <button className="btn-neon pink px-6 py-2.5 text-sm" onClick={() => shareScoreboard(buildShareText())}>SHARE</button>
+          <button
+            className={`btn-neon pink px-6 py-2.5 text-sm ${shareStatus === "sending" ? "disabled" : ""}`}
+            onClick={handleShare}
+          >
+            {shareStatus === "sending" ? "SENDING..." : shareStatus === "ok" ? "✓ TERKIRIM!" : shareStatus === "err" ? "✗ GAGAL" : "SHARE"}
+          </button>
           <button className="btn-neon px-4 py-2.5 text-sm" onClick={() => setPhase("game_over")}>END</button>
         </div>
       </div>
@@ -519,7 +534,12 @@ export default function Game() {
 
         <div className="flex gap-3 flex-wrap justify-center">
           <button className="btn-neon green px-6 py-2.5 text-sm font-bold" onClick={() => setPhase("menu")}>PLAY AGAIN</button>
-          <button className="btn-neon pink px-6 py-2.5 text-sm" onClick={() => shareScoreboard(buildShareText())}>SHARE</button>
+          <button
+            className={`btn-neon pink px-6 py-2.5 text-sm ${shareStatus === "sending" ? "disabled" : ""}`}
+            onClick={handleShare}
+          >
+            {shareStatus === "sending" ? "SENDING..." : shareStatus === "ok" ? "✓ TERKIRIM!" : shareStatus === "err" ? "✗ GAGAL" : "SHARE"}
+          </button>
         </div>
       </div>
     );

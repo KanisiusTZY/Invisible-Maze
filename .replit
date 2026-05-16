@@ -34,3 +34,8 @@ externalPort = 3002
 [[ports]]
 localPort = 23501
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+TELEGRAM_CHANNEL = "@ludongeng"
