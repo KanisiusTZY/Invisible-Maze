@@ -292,6 +292,7 @@ export default function Game() {
             className="maze-grid"
             style={{
               gridTemplateColumns: `repeat(${GRID}, 1fr)`,
+              gridTemplateRows: `repeat(${GRID}, 1fr)`,
               width: "min(92vw, 340px)",
               height: "min(92vw, 340px)",
             }}
@@ -313,7 +314,7 @@ export default function Game() {
                 ].filter(Boolean).join(" ");
 
                 return (
-                  <div key={`${r}-${c}`} className={classes} style={{ aspectRatio: "1" }}>
+                  <div key={`${r}-${c}`} className={classes} style={{ minHeight: 0, minWidth: 0 }}>
                     {/* Player dot */}
                     {isPlayer && (
                       <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 2 }}>
