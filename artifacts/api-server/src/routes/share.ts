@@ -19,16 +19,31 @@ router.post("/share", async (req, res) => {
   }
 
   try {
+    const miniAppUrl = process.env["TELEGRAM_MINIAPP_URL"] ?? "";
+
+    const body: Record<string, unknown> = {
+      chat_id: channel,
+      text,
+      parse_mode: "HTML",
+    };
+
+    if (miniAppUrl) {
+      body.reply_markup = {
+        inline_keyboard: [[
+          {
+            text: "🎮 Main Sekarang",
+            url: miniAppUrl,
+          },
+        ]],
+      };
+    }
+
     const response = await fetch(
       `https://api.telegram.org/bot${token}/sendMessage`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: channel,
-          text,
-          parse_mode: "HTML",
-        }),
+        body: JSON.stringify(body),
       }
     );
 
