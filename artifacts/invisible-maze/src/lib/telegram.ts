@@ -49,6 +49,16 @@ export function getTelegramUser(): string | null {
   return null;
 }
 
+export function getTelegramUserId(): number | null {
+  try {
+    const user = tg()?.initDataUnsafe?.user;
+    if (user?.id) return user.id;
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export function hapticImpact(style: "light" | "medium" | "heavy" = "medium") {
   try {
     tg()?.HapticFeedback?.impactOccurred(style);
