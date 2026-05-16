@@ -76,10 +76,10 @@ export function hapticSuccess() {
 export function shareScoreboard(text: string) {
   try {
     const webapp = tg();
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me")}&text=${encodeURIComponent(text)}`;
     if (webapp) {
-      webapp.openTelegramLink(shareUrl);
+      webapp.switchInlineQuery(text, ["users", "groups", "channels", "bots"]);
     } else {
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me")}&text=${encodeURIComponent(text)}`;
       window.open(shareUrl, "_blank");
     }
   } catch {
