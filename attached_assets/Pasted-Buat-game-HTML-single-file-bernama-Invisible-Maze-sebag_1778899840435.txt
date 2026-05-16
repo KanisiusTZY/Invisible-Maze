@@ -1,0 +1,42 @@
+Buat game HTML single file bernama "Invisible Maze" sebagai Telegram Mini App dengan mekanisme berikut:
+Core Gameplay:
+Grid maze ukuran 5x5
+Saat fase PREVIEW, semua dinding terlihat jelas, tapi titik FINISH tidak ditampilkan
+Player hafal layout dinding selama preview
+Tombol START → semua dinding invisible, lalu titik FINISH baru muncul
+Player navigasi berdasarkan ingatan
+Nabrak dinding → -1 nyawa + efek visual flash/shake
+3 nyawa per giliran, habis → giliran selesai
+Sampai finish → giliran selesai, catat skor
+Maze Generation:
+Maze 5x5 di-generate procedural setiap ronde baru
+Setiap ronde = maze baru, layout dinding selalu berbeda
+Tidak ada level tetap, tiap main selalu fresh
+Kesulitan bertambah tiap ronde (makin banyak dinding)
+Mode Pilihan:
+Di menu awal pilih jumlah player: 1, 2, 3, atau 4 player
+Semua mode pakai sistem turn-based — satu-satu main supaya tidak bisa nyontek
+Urutan giliran: Player 1 → Player 2 → Player 3 → Player 4 (sesuai jumlah yang dipilih)
+Semua player main di maze yang sama persis dalam satu ronde
+Setelah semua selesai, tampilkan scoreboard: ranking berdasarkan sedikit nabrak dinding + cepat sampai finish
+Lanjut ronde berikutnya dengan maze baru
+Skor per Giliran:
+Berhasil sampai finish = poin penuh
+Setiap nabrak dinding = -1 poin
+Nyawa habis sebelum finish = 0 poin ronde itu
+Akumulasi skor semua ronde ditampilkan di scoreboard
+Kontrol:
+1 D-Pad on screen (▲ ▼ ◀ ▶) dipakai bergantian
+Gerak per cell
+Saat giliran berganti, muncul layar "Giliran Player X — Siap?" sebelum maze muncul supaya player sebelumnya tidak bisa liat
+Telegram Integration:
+Gunakan Telegram WebApp SDK (telegram-web-app.js)
+WebApp.ready() dipanggil saat load
+Input nama player di awal (atau ambil username Telegram via WebApp.initDataUnsafe.user)
+Tombol share hasil scoreboard pakai WebApp.switchInlineQuery() atau WebApp.sendData() supaya bisa diforward ke channel
+Visual:
+Tema neon dark / cyberpunk
+Efek splat saat nabrak dinding
+Animasi smooth
+Mobile friendly, layar penuh
+Tiap player punya warna berbeda (neon green, pink, yellow, blue)

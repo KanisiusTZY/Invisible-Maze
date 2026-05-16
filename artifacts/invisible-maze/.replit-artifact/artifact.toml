@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Invisible Maze"
+version = "1.0.0"
+id = "artifacts/invisible-maze"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23501
+
+[services.development]
+run = "pnpm --filter @workspace/invisible-maze run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/invisible-maze", "run", "build" ]
+publicDir = "artifacts/invisible-maze/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23501"
+BASE_PATH = "/"
