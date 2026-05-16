@@ -21,6 +21,8 @@ declare global {
           impactOccurred: (style: "light" | "medium" | "heavy") => void;
           notificationOccurred: (type: "error" | "success" | "warning") => void;
         };
+        openTelegramLink: (url: string) => void;
+        openLink: (url: string) => void;
       };
     };
   }
@@ -74,12 +76,17 @@ export function hapticSuccess() {
 export function shareScoreboard(text: string) {
   try {
     const webapp = tg();
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me")}&text=${encodeURIComponent(text)}`;
     if (webapp) {
-      webapp.switchInlineQuery(text, ["users", "groups"]);
+      webapp.openTelegramLink(shareUrl);
     } else {
-      navigator.share?.({ text }).catch(() => {});
+      window.open(shareUrl, "_blank");
     }
   } catch {
-    // ignore
+    try {
+      navigator.share?.({ text }).catch(() => {});
+    } catch {
+      // ignore
+    }
   }
 }
