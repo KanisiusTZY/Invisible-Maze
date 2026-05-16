@@ -39,4 +39,4 @@ externalPort = 3000
 
 [userenv.shared]
 TELEGRAM_CHANNEL = "@ludongeng"
-TELEGRAM_MINIAPP_URL = "http://t.me/mazememorybot/myapp"
+TELEGRAM_MINIAPP_URL = "http://t.me/mazememorybot/Maze"
