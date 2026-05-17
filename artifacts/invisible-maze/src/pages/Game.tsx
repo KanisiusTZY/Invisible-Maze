@@ -472,10 +472,8 @@ export default function Game() {
                 <div style={{ position: "absolute", left: `${(r.startCell[1] / GRID) * 100}%`, top: `${(r.startCell[0] / GRID) * 100}%`, width: `${100 / GRID}%`, height: `${100 / GRID}%`, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 6, pointerEvents: "none", fontSize: "0.85rem", color: "#39ff14", textShadow: "0 0 8px #39ff14" }}>S</div>
               )}
 
-              {/* Finish star */}
-              {isPreview ? (
-                <div style={{ position: "absolute", left: `${(r.finishCell[1] / GRID) * 100}%`, top: `${(r.finishCell[0] / GRID) * 100}%`, width: `${100 / GRID}%`, height: `${100 / GRID}%`, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 6, pointerEvents: "none", fontSize: "1.3rem", color: "#ffe600", textShadow: "0 0 10px #ffe600" }}>★</div>
-              ) : (
+              {/* Finish star — hanya muncul saat navigasi (bukan preview) */}
+              {!isPreview && (
                 <div style={{ position: "absolute", left: `${(r.finishCell[1] / GRID) * 100}%`, top: `${(r.finishCell[0] / GRID) * 100}%`, width: `${100 / GRID}%`, height: `${100 / GRID}%`, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 5, pointerEvents: "none", fontSize: "1.4rem", color: "#ffe600", textShadow: "0 0 12px #ffe600, 0 0 24px #ffe600", animation: "finish-pulse 0.8s ease-in-out infinite" }}>★</div>
               )}
 
