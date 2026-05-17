@@ -105,6 +105,10 @@ export default function Game() {
   const [shareStatus, setShareStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [showShare, setShowShare] = useState(false);
 
+  const [showLobbyPost, setShowLobbyPost] = useState(false);
+  const [lobbyCaption, setLobbyCaption] = useState("");
+  const [lobbyPostStatus, setLobbyPostStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
+
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   function applyRoom(r: RoomState) {
@@ -247,6 +251,16 @@ export default function Game() {
     applyRoom(unwrap(await post(`/${r.roomId}/end`, {})));
   }
 
+  async function handleLobbyPost() {
+    if (!r) return;
+    setLobbyPostStatus("sending");
+    const defaultText = `🎮 <b>Invisible Maze – Beta Test!</b>\n\nYuk main bareng di room <b>${r.roomId.toUpperCase()}</b>!\nHafalin maze, navigasi blindly, siapa paling cepat sampai finish?\n\nRoom code: <code>${r.roomId}</code>`;
+    const text = lobbyCaption.trim() ? `${lobbyCaption.trim()}\n\n${defaultText}` : defaultText;
+    const ok = await shareScoreboard(text);
+    setLobbyPostStatus(ok ? "ok" : "err");
+    if (ok) setTimeout(() => { setShowLobbyPost(false); setLobbyPostStatus("idle"); }, 1800);
+  }
+
   async function handleShare() {
     if (!r) return;
     setShareStatus("sending");
@@ -345,6 +359,7 @@ export default function Game() {
   // ── LOBBY ────────────────────────────────────────────────────────────────
   if (screen === "lobby" && r) {
     return (
+      <>
       <div className="scanlines min-h-screen flex flex-col items-center justify-center bg-[#05050f] px-4 gap-5">
         <div className="text-center">
           <div className="text-[10px] tracking-widest text-[#00eaff] opacity-50 mb-1">ROOM CODE</div>
@@ -398,10 +413,52 @@ export default function Game() {
           <div className="text-xs tracking-widest opacity-40 text-[#00eaff]">Menunggu host mulai game...</div>
         )}
 
-        <button className="text-[10px] opacity-20 hover:opacity-40 text-[#aaa] mt-2" onClick={() => { if (pollRef.current) clearInterval(pollRef.current); setScreen("home"); setRoom(null); }}>
+        <button
+          className="btn-neon pink w-full max-w-sm py-2.5 text-sm font-bold tracking-widest"
+          onClick={() => { setLobbyCaption(""); setLobbyPostStatus("idle"); setShowLobbyPost(true); }}
+        >
+          📤 POST KE CHANNEL
+        </button>
+
+        <button className="text-[10px] opacity-20 hover:opacity-40 text-[#aaa]" onClick={() => { if (pollRef.current) clearInterval(pollRef.current); setScreen("home"); setRoom(null); }}>
           ← Keluar room
         </button>
       </div>
+      {/* Modal post channel */}
+      {showLobbyPost && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.88)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem" }} onClick={e => { if (e.target === e.currentTarget) setShowLobbyPost(false); }}>
+          <div className="neon-border-cyan rounded-lg bg-[#08080f] p-5 w-full max-w-sm flex flex-col gap-4">
+            <div>
+              <div className="text-[#00eaff] text-xs tracking-widest opacity-70 mb-1">POST KE CHANNEL</div>
+              <div className="text-[10px] opacity-30 text-[#aaa]">Caption custom kamu (opsional) · lanjut pesan default dengan kode room</div>
+            </div>
+            <textarea
+              className="w-full bg-[#0d0d1f] border border-[rgba(0,234,255,0.3)] text-[#e0eaff] px-3 py-2 text-sm rounded resize-none focus:outline-none focus:border-[#00eaff]"
+              style={{ fontFamily: "monospace", minHeight: "72px" }}
+              value={lobbyCaption}
+              onChange={e => setLobbyCaption(e.target.value)}
+              placeholder="Tulis caption di sini... (kosongkan untuk pakai default)"
+              autoFocus
+            />
+            <div className="bg-[#0d0d1f] border border-[rgba(0,234,255,0.1)] rounded px-3 py-2 text-[10px] text-[#aaa] opacity-50 leading-5" style={{ fontFamily: "monospace" }}>
+              🎮 <b>Invisible Maze – Beta Test!</b><br />
+              Yuk main bareng di room <b>{r.roomId.toUpperCase()}</b>!<br />
+              Room code: <code>{r.roomId}</code>
+            </div>
+            <div className="flex gap-2">
+              <button className="btn-neon flex-1 py-2.5 text-sm" onClick={() => setShowLobbyPost(false)}>BATAL</button>
+              <button
+                className={`btn-neon pink flex-1 py-2.5 text-sm font-bold ${lobbyPostStatus === "sending" ? "disabled" : ""}`}
+                onClick={handleLobbyPost}
+                disabled={lobbyPostStatus === "sending"}
+              >
+                {lobbyPostStatus === "sending" ? "KIRIM..." : lobbyPostStatus === "ok" ? "✓ TERKIRIM!" : lobbyPostStatus === "err" ? "✗ GAGAL" : "KIRIM 📤"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      </>
     );
   }
 
