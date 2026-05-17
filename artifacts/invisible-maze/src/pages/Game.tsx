@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { generateMaze, canMove, movePlayer, type Maze } from "../lib/maze";
 import { initTelegram, getTelegramUser, hapticImpact, hapticError, hapticSuccess, shareScoreboard } from "../lib/telegram";
 
@@ -17,6 +17,29 @@ type PlayerScore = {
   colorIdx: number;
   rounds: TurnResult[];
   total: number;
+};
+
+type RoomState = {
+  roomId: string;
+  phase: Phase;
+  round: number;
+  hostId: string | null;
+  currentTurn: number;
+  maze: Maze;
+  playerPos: [number, number];
+  lives: number;
+  hits: number;
+  turnStart: number;
+  turnPlayerId: string | null;
+  players: Array<{
+    id: string;
+    name: string;
+    colorIdx: number;
+    isHost: boolean;
+    connected: boolean;
+    score: number;
+    ready: boolean;
+  }>;
 };
 
 export default function Game() {
